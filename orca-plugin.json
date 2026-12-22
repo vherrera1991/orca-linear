@@ -48,6 +48,9 @@
     { "kind": "notifications:show" }
   ],
   "contributes": {
+    "customEditors": [
+      { "id": "linear-issue", "title": "Linear issue", "extensions": [".linear-issue"], "entry": "editor/index.html" }
+    ],
     "panels": [
       {
         "id": "issues",

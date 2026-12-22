@@ -33,7 +33,7 @@ test('answers every panel request', () => {
   activate(orca, { run, poll: false, fixtures: null })
   deactivate()
   assert.deepEqual([...handlers.keys()].sort(), [
-    'app.state', 'avatar', 'focus.get', 'issue.comment', 'issue.get', 'issue.update', 'issues.list', 'issues.search',
+    'app.state', 'avatar', 'focus.get', 'issue.comment', 'issue.get', 'issue.open', 'issue.update', 'issues.list', 'issues.search',
     'keys.add', 'keys.remove', 'projects.list', 'team.meta', 'teams.list', 'work.find', 'work.open', 'work.start'
   ])
 })

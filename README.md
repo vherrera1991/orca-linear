@@ -24,7 +24,9 @@ share link: `orca://plugins/bautistapessagno.linear-issues?catalog=community`
 - The issue of the Orca workspace you have open (read from its branch name, such as
   `pat/eng-142-fix-sync`) is pinned at the top and marked in the list.
 - **Issue details** in the panel: description, sub-issues, relations, links and comments.
-  **Open in Linear** opens it in your browser.
+  **Open in Linear** opens it in your browser. **Open in editor** opens a full editor tab for a
+  local Orca workspace, writing a small self-ignored `.linear-issues/` anchor while fetching issue
+  details live.
 - **Changes**: status, priority, assignee and new comments, sent to Linear when you pick them.
 - **Start work**: opens the Orca workspace already on the issue's branch, or makes a new one from
   the repository of the workspace you have open, linked to the issue.
@@ -80,6 +82,7 @@ Remove a key from the same screen.
 | `1`–`5` | switch view | |
 | `r` | refresh | |
 | `o` | open in Linear | open in Linear |
+| `e` | | open in editor |
 | `s` `p` `a` | | status, priority, assignee |
 | `c` | | write a comment (`⌘↵` sends) |
 | `Esc` | clear the filter | back to the list |
@@ -100,7 +103,8 @@ Orca → Settings → Plugins → Linear Issues:
 Issue data goes only between Orca, this plugin and Linear. The plugin keeps a cache of your lists
 in its own storage so the panel opens instantly; API keys stay in Orca's encrypted secrets. Issue
 text is shown as text: links open only when you click them, and nothing in an issue can run code
-in the panel.
+in the panel. The self-ignored `.linear-issues/` anchor contains only the Linear workspace id and
+issue key.
 
 ## Development
 

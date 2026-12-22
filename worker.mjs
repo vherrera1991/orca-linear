@@ -6,6 +6,7 @@ import { createApiBackend, createApiKeys, createGraphqlClient } from './backends
 import { createCliBackend, createCliRunner } from './backends/cli.mjs'
 import { createAvatars } from './src/avatars.mjs'
 import { locateOrca } from './src/locate-orca.mjs'
+import { createIssueOpener } from './src/open-issue.mjs'
 import { createPanelHandlers } from './src/panel-protocol.mjs'
 import { MINE, createPoller } from './src/poller.mjs'
 import { createBackendSelector } from './src/select-backend.mjs'
@@ -96,6 +97,7 @@ export default function activate(orca, deps = {}) {
     keys,
     avatars: deps.avatars ?? createAvatars(),
     startWork: createStartWork({ host, run }),
+    openIssue: createIssueOpener({ host }),
     host,
     dev: fixtures?.route ?? null
   })

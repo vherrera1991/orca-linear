@@ -9,6 +9,7 @@
 //   issues.list      { view, workspace, team?, project?, force? } → { issues, at, stale, partial, errors, key }
 //   issues.search    { workspace, team?, text } → { issues }
 //   issue.get        { workspace, key }         → IssueDetail
+//   issue.open       { workspace, key, workspaceId? } → { status: 'opened', path, workspaceId, workspaceName } | { status: 'choose-workspace', workspaces: [{ id, name, branch }] }
 //   team.meta        { workspace, team }        → { states, members, labels } (team = key)
 //   issue.update     { workspace, key, team, change } → IssueDetail after the change
 //                    change = { state: name } | { priority: 0–4 } | { assignee: 'me' | null | userId }
@@ -52,7 +53,7 @@ const teamKeyOf = (value) => {
   return value
 }
 
-export function createPanelHandlers({ selector, store, keys, avatars, startWork, host, now = Date.now, dev = null }) {
+export function createPanelHandlers({ selector, store, keys, avatars, startWork, openIssue, host, now = Date.now, dev = null }) {
   const metaCache = new Map()
   const details = new Map()
 
@@ -137,6 +138,14 @@ export function createPanelHandlers({ selector, store, keys, avatars, startWork,
       return detail(ws, key)
     },
 
+    'issue.open': async (input) => {
+      const ws = workspaceOf(input, { all: false })
+      const key = checkKey(input.key)
+      const workspaceId = input.workspaceId
+      if (workspaceId !== undefined && (typeof workspaceId !== 'string' || !workspaceId.trim() || workspaceId.length > 512)) throw bad('Expected an Orca workspace id.')
+      return openIssue(workspaceId === undefined ? { workspace: ws, key } : { workspace: ws, key, workspaceId })
+    },
+
     'team.meta': async (input) => avatars.remember(await teamMeta(workspaceOf(input, { all: false }), teamKeyOf(input.team))),
 
     'issue.update': async (input) => {
@@ -174,6 +183,7 @@ export function createPanelHandlers({ selector, store, keys, avatars, startWork,
       if (!body) throw bad('Write a comment first.')
       if (body.length > MAX_COMMENT) throw bad(`A comment can be at most ${MAX_COMMENT} characters.`)
       await selector.comment(ws, key, body)
+      store.invalidate()
       return detail(ws, key)
     },
 

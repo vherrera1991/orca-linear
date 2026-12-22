@@ -31,7 +31,7 @@ const glyph = (svg, cls) => h('span', { class: cls, svg, 'aria-hidden': 'true' }
 // A read sent while the worker restarts (an update, a re-enable) can be lost; it times out and
 // is sent once more. Writes are never sent twice.
 const RETRY_CODES = ['timeout', 'unavailable']
-const WRITES = ['issue.update', 'issue.comment', 'keys.add', 'keys.remove', 'work.open', 'work.start']
+const WRITES = ['issue.update', 'issue.comment', 'issue.open', 'keys.add', 'keys.remove', 'work.open', 'work.start']
 async function send(name, input, timeoutMs) {
   try {
     return await orca.plugin.request(name, input ?? {}, { timeoutMs })
@@ -621,6 +621,19 @@ function openExternal(url) {
   Promise.resolve(orca.shell?.openExternal?.(url)).catch(() => toast('Orca could not open the link.', true))
 }
 
+async function openInEditor(anchor, workspaceId, route = state.route) {
+  if (route.name !== 'issue') return
+  try {
+    const result = await request('issue.open', { workspace: route.workspace, key: route.key, ...(workspaceId ? { workspaceId } : {}) })
+    if (result.status === 'choose-workspace') {
+      if (!result.workspaces.length) return toast('Open a local Orca workspace first, then try again.', true)
+      openMenu(anchor, result.workspaces.map((w) => ({ value: w.id, label: w.name, hint: w.branch ?? '', icon: ICONS.branch })), (id) => openInEditor(anchor, id, route), { filter: result.workspaces.length > 7, placeholder: 'Choose a workspace…' })
+    } else if (result.status === 'opened') toast(`Opened ${route.key} in the editor`)
+  } catch (error) {
+    toast(error.message, true)
+  }
+}
+
 async function change(kind, value) {
   const route = state.route
   const issue = state.detail?.issue
@@ -647,6 +660,7 @@ function renderDetail() {
     h('button', { class: 'icon-btn', title: 'Back (Esc)', 'aria-label': 'Back', svg: ICONS.back, onclick: () => go({ name: 'list' }) }),
     h('span', { class: 'path' }, h('span', { text: workspaceName(route.workspace) }), h('span', { text: '›' }), h('b', { text: route.key })),
     h('span', { class: 'spacer' }),
+    issue ? h('button', { class: 'btn', id: 'open-editor', title: 'Open in editor (E)', onclick: (e) => openInEditor(e.currentTarget) }, glyph(ICONS.editor), 'Open in editor') : null,
     issue?.url ? h('button', { class: 'btn', title: 'Open in Linear (O)', onclick: () => openExternal(issue.url) }, glyph(ICONS.external), 'Open in Linear') : null
   )
   if (state.detailError) {
@@ -1082,6 +1096,7 @@ document.addEventListener('keydown', (e) => {
   } else if (state.route.name === 'issue') {
     const issue = state.detail?.issue
     if (e.key === 'o' && issue?.url) openExternal(issue.url)
+    else if (e.key === 'e') { e.preventDefault(); $('open-editor')?.click() }
     else if (e.key === 's') $('p-status')?.click()
     else if (e.key === 'p') $('p-priority')?.click()
     else if (e.key === 'a') $('p-assignee')?.click()
